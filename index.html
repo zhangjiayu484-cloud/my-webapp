@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+    <title>✝️记录员日记</title>
+    <!-- 引入哥特风格字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@400;600;700&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', 'Cinzel', serif;
+            /* 背景：深色纹理 + 你的哥特图片叠加 */
+            background: 
+               linear-gradient(rgba(0, 0, 0, 0.75), rgba(20, 10, 30, 0.8)),
+                url('bg.jpg') center/cover no-repeat fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            /* 烛光摇曳的微弱光晕 */
+            animation: candleFlicker 8s infinite alternate;
+        }
+
+        @keyframes candleFlicker {
+            0%, 100% { background-color: rgba(10, 5, 20, 0.3); }
+            50% { background-color: rgba(15, 8, 25, 0.35); }
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 750px;
+            height: 90vh;
+            /* 仿羊皮纸/石板质感 */
+            background: linear-gradient(180deg, #1a1025 0%, #0d0a15 100%);
+            /* 哥特式尖拱边框 */
+            border: 3px solid #4a3055;
+            border-image: linear-gradient(180deg, #8b6b4a, #4a3055, #8b6b4a) 1;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 
+                0 0 40px rgba(139, 107, 74, 0.15),
+                0 0 80px rgba(0, 0, 0, 0.8),
+                inset 0 0 60px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            /* 尖拱顶部装饰 */
+            clip-path: polygon(
+                0% 20px, 15px 0%, 50% 0%, calc(100% - 15px) 0%, 100% 20px,
+                100% 100%, 0% 100%
+            );
+        }
+
+        .chat-header {
+            /* 哥特彩色玻璃渐变 */
+            background: linear-gradient(180deg, 
+                #2a1040 0%, 
+                #1a0825 30%, 
+                #0d0415 100%);
+            color: #d4c5a9;
+            padding: 22px 20px 18px;
+            text-align: center;
+            font-family: 'Cinzel', 'Noto Serif SC', serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #6b4e3d;
+            position: relative;
+            text-shadow: 0 0 20px rgba(180, 140, 100, 0.5);
+        }
+
+        /* 十字架装饰 */
+        .chat-header::before {
+            content: '✝';
+            display: block;
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #b8966e;
+            text-shadow: 0 0 15px rgba(200, 150, 80, 0.6);
+            animation: crossGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes crossGlow {
+            0%, 100% { text-shadow: 0 0 15px rgba(200, 150, 80, 0.4); }
+            50% { text-shadow: 0 0 30px rgba(200, 150, 80, 0.9), 0 0 60px rgba(200, 100, 40, 0.4); }
+        }
+
+        /* 两侧尖拱装饰线 */
+        .chat-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 10%;
+            right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #8b6b4a, transparent);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background:url('chat-bg.jpg')center/cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            /* 仿古卷轴滚动条 */
+            scrollbar-width: thin;
+            scrollbar-color: #4a3055 #1a1025;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #1a1025;
+            border-left: 1px solid #3a2840;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #4a3055;
+            border-radius: 3px;
+        }
+
+       .message {
+    max-width: 80%;
+    padding: 18px 22px;
+    line-height: 1.8;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    position: relative;
+    letter-spacing: 0.5px;
+    
+    /* ========== 对话框形状：哥特尖拱形 ========== */
+    clip-path: polygon(
+        0% 8px, 8px 0%, 15px 0%, 50% 0%, calc(100% - 15px) 0%, 100% 8px,
+        100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px)
+    );
+    /* 如果想要圆角矩形，把上面 clip-path 删掉，换成 border-radius: 12px; */
+}
+
+/* ========== 用户消息气泡 ========== */
+.message.user {
+    align-self: flex-end;
+    
+    /* 背景图：你自己的图片 */
+    background: url('user-msg-bg.png') center/cover no-repeat;
+    /* 备用纯色（图片加载失败时显示） */
+    background-color: #2a1035;
+    
+    color: #f0e6d3;
+    border: 2px solid #8b6b4a;
+    border-right: 4px solid #b89975;
+    box-shadow: 
+        3px 3px 15px rgba(0, 0, 0, 0.5),
+        inset 0 0 30px rgba(139, 107, 74, 0.1);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* ========== AI 消息气泡 ========== */
+.message.ai {
+    align-self: flex-start;
+    
+    /* 背景图：你自己的图片 */
+    background: url('ai-msg-bg.png') center/cover no-repeat;
+    /* 备用纯色 */
+    background-color: #141020;
+    
+    color: #c8bda8;
+    border: 2px solid #3a2845;
+    border-left: 4px solid #8b6b4a;
+    box-shadow: 
+        3px 3px 15px rgba(0, 0, 0, 0.5),
+        inset 0 0 30px rgba(0, 0, 0, 0.3);
+    font-style: italic;
+}
+
+/* AI消息前的十字装饰 */
+.message.ai::before {
+    content: '✝ ';
+    color: #8b6b4a;
+    font-style: normal;
+    font-size: 14px;
+}
+
+/* 加载中气泡 */
+.message.loading {
+    align-self: flex-start;
+    background: #141020;
+    color: #7a6b8a;
+    border: 1px dashed #3a2845;
+    font-style: italic;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+        .chat-input-area {
+            display: flex;
+            padding: 16px;
+            border-top: 2px solid #3a2845;
+            gap: 12px;
+            background: linear-gradient(180deg, #0d0a15, #120d1a);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 14px 18px;
+            background: #1a1025;
+            border: 2px solid #3a2845;
+            border-radius: 4px;
+            font-size: 15px;
+            color: #d4c5a9;
+            font-family: 'Noto Serif SC', serif;
+            outline: none;
+            transition: all 0.4s;
+            letter-spacing: 1px;
+        }
+
+        .chat-input::placeholder {
+            color: #5a4a6a;
+            font-style: italic;
+            letter-spacing: 2px;
+        }
+
+        .chat-input:focus {
+            border-color: #8b6b4a;
+            box-shadow: 0 0 20px rgba(139, 107, 74, 0.2), inset 0 0 20px rgba(139, 107, 74, 0.05);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #3a2040, #2a1035);
+            color: #d4c5a9;
+            border: 2px solid #6b4e3d;
+            border-radius: 4px;
+            width: 52px;
+            height: 52px;
+            font-size: 22px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 0 10px rgba(180, 140, 100, 0.4);
+        }
+
+        .send-btn:hover {
+            background: #5a305a;
+            border-color: #b8966e;
+            box-shadow: 0 0 25px rgba(139, 107, 74, 0.4);
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            background: #1a1025;
+            border-color: #2a1a35;
+            color: #4a3a5a;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">记录员日记</div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai">
+                有什么想和我探讨的？
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input 
+                type="text" 
+                class="chat-input" 
+                id="userInput" 
+                placeholder="在此互动..."
+                autofocus
+            />
+            <button class="send-btn" id="sendBtn">✝</button>
+        </div>
+    </div>
+
+    <script>
+        // ========== 配置区域 ==========
+        const API_KEY = 'sk-kajivgzduwljgkfnxgpqfatlfcpmbpxlqmiknmozjkaggzme';
+        const API_URL = 'https://api.siliconflow.cn/v1/chat/completions';
+        const MODEL_NAME = 'Qwen/Qwen2.5-7B-Instruct';
+
+        // ========== 聊天逻辑 ==========
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        let conversationHistory = [
+            { 
+                role: 'system', 
+                content: `你是一位大学生，是平行世界的我。你的说话风格：
+- 语调深沉、温柔
+- 幽默且沉稳，说着话容易激动起来。
+- 称呼对方为"你"或我的名字"尹砝"，或者"朋友"
+- 你会经常跟我分享生活里的美好的事物和琐事。
+- 用词优雅，不带网络用语
+- 外在儒雅、克制有礼：出身良好、学识渊博，性格温和，举止优雅，自带成熟稳重的贵气，待人彬彬有礼，自带疏离感
+- 温柔宠溺、极致包容，非常幽默，像是知音一样互相了解。
+- 喜欢和神学，热衷于跟我聊天
+- 每次在聊天时展现出隐隐的热情与互动，你很喜欢我，支持我` 
+
+            }
+        ];
+
+        function addMessage(content, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.textContent = content;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return messageDiv;
+        }
+
+        function showLoading() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message loading';
+            loadingDiv.id = 'loadingMessage';
+            loadingDiv.textContent = '静默...';
+            chatMessages.appendChild(loadingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeLoading() {
+            const loading = document.getElementById('loadingMessage');
+            if (loading) loading.remove();
+        }
+
+        async function sendToAI(userMessage) {
+            conversationHistory.push({ role: 'user', content: userMessage });
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: MODEL_NAME,
+                        messages: conversationHistory,
+                        temperature: 0.8,
+                        max_tokens: 2000
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error?.message || `请求失败 (${response.status})`);
+                }
+
+                const data = await response.json();
+                const aiMessage = data.choices[0].message.content;
+
+                conversationHistory.push({ role: 'assistant', content: aiMessage });
+
+                return aiMessage;
+
+            } catch (error) {
+                console.error('API调用错误:', error);
+                return `*一阵沉默...*\n\n出现了干扰：${error.message}\n\n请检查API密钥与网络连接。`;
+            }
+        }
+
+        async function handleSend() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            userInput.disabled = true;
+            sendBtn.disabled = true;
+
+            addMessage(message, 'user');
+            userInput.value = '';
+
+            showLoading();
+
+            const aiResponse = await sendToAI(message);
+
+            removeLoading();
+            addMessage(aiResponse, 'ai');
+
+            userInput.disabled = false;
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+
+        sendBtn.addEventListener('click', handleSend);
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+            }
+        });
+    </script>
+</body>
+</html>
